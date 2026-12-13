@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type MemoryMode, type MemoryNote, type MemoryNoteMeta, type MemoryState, type MemoryType } from "./api.ts";
 import { SetAdvanced, SetGroup, SetRow, SetTitle } from "./Settings.tsx";
 import { isTyping } from "./typing.ts";
+import { filterNotes } from "./memoryfilter.ts";
 import { uiLocale, useT } from "./i18n.ts";
 import { Empty, Segmented, Select, Badge, Button, SkeletonRows } from "./ui.tsx";
 import { Input } from "./components/ui/input.tsx";
@@ -25,13 +26,6 @@ const TYPE_TIP: Record<MemoryType, string> = {
   reference: "Where something is: a URL, a dashboard, a ticket", // i18n-ignore: translated where shown
 };
 const kb = (b: number) => (b < 1024 ? `${b} B` : `${(b / 1024).toFixed(b < 10240 ? 1 : 0)} KB`);
-
-/** The notes that match the search words (all words, in name, description or type), newest first. */
-export function filterNotes(notes: MemoryNoteMeta[], q: string): MemoryNoteMeta[] {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hit = (n: MemoryNoteMeta) => words.every((w) => `${n.name} ${n.description} ${n.type ?? ""}`.toLowerCase().includes(w));
-  return notes.filter(hit).sort((a, b) => b.mtimeMs - a.mtimeMs);
-}
 
 export function MemoryPage({ flash }: { flash: (text: string) => void }) {
   const tr = useT();
